@@ -6,7 +6,8 @@ Sitio estático listo para GitHub Pages.
 - `index.html`: página principal
 - `hoja-de-vida.html`: hoja de vida
 - `aula-como-taller.html`: El aula como taller
-- `res-cogitans.html`: Res Cogitans
+- `res-cogitans.html`: Res Cogitans (el botón «Más información» de Desafíate abre una ventana flotante con `Desafiate.mp4`)
+- `desafiate.html`: página de funciones de Desafíate (HTML simple, sin React). Sus fotos están en `desafiate/`, reducidas desde los originales
 
 ## Publicar en GitHub Pages
 1. Sube **todos los archivos de esta carpeta** a la raíz del repositorio (Add file → Upload files).

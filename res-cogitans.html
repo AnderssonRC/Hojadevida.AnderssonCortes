@@ -65,6 +65,9 @@ body{margin:0;background:#060B14;-webkit-font-smoothing:antialiased;overflow-x:h
 .fire-glow{position:absolute;inset:-26%;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);filter:blur(6px);opacity:0}
 .fire-glow.lit{animation:flame 2.6s ease-in-out infinite}
 @keyframes flame{0%,100%{opacity:.35;transform:scale(.92)}50%{opacity:.8;transform:scale(1.08)}}
+/* Ventana flotante de Desafíate */
+.dz-card{animation:dzIn .38s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes dzIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
 </style>
 </helmet>
@@ -112,6 +115,9 @@ body{margin:0;background:#060B14;-webkit-font-smoothing:antialiased;overflow-x:h
     <div data-text="" style="display:flex;flex-direction:column;gap:8px">
       <h2 style="margin:0;font-family:'Cabinet Grotesk', system-ui, sans-serif;font-weight:800;font-size:clamp(26px,2.6vw,34px);line-height:1.05;letter-spacing:-0.02em">Desafíate</h2>
       <p style="margin:0;color:#9FB0C8;max-width:300px;text-wrap:pretty">Cuestionarios en vivo y asincrónicos. Las respuestas del grupo se ven en tiempo real.</p>
+      <div style="padding-top:8px">
+        <button type="button" onClick="{{ openDesafiate }}" aria-haspopup="dialog" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;border:1px solid rgba(214,72,214,.55);background:rgba(214,72,214,.12);color:#F5F7FA;font:600 14px 'General Sans', system-ui, sans-serif;cursor:pointer;transition:background .3s, border-color .3s" style-hover="background:rgba(214,72,214,.28);border-color:rgba(214,72,214,.9)">Más información</button>
+      </div>
     </div>
   </article>
 
@@ -132,6 +138,24 @@ body{margin:0;background:#060B14;-webkit-font-smoothing:antialiased;overflow-x:h
   </article>
 
 </main>
+
+<div onClick="{{ onBackdrop }}" style="position:fixed;inset:0;z-index:60;display:{{ modalDisplay }};align-items:center;justify-content:center;padding:16px;background:rgba(4,2,14,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)">
+  <div class="dz-card" role="dialog" aria-modal="true" aria-labelledby="dz-title" style="position:relative;width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:16px;padding:16px 16px 22px;border-radius:24px;background:linear-gradient(160deg,#241052 0%,#14072E 70%);border:1px solid rgba(217,75,227,.35);box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 60px rgba(217,75,227,.18)">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 0">
+      <div style="display:flex;align-items:center;gap:10px">
+        <img src="./fuego-desafiate.png?v=20261120" alt="" width="32" height="32">
+        <h2 id="dz-title" style="margin:0;font-family:'Cabinet Grotesk', system-ui, sans-serif;font-weight:800;font-size:22px;letter-spacing:-0.01em">Desafíate</h2>
+      </div>
+      <button type="button" ref="{{ closeRef }}" onClick="{{ closeDesafiate }}" aria-label="Cerrar" style="width:36px;height:36px;border-radius:999px;border:1px solid rgba(245,247,250,.18);background:rgba(255,255,255,.06);color:#F5F7FA;font-size:18px;line-height:1;cursor:pointer" style-hover="background:rgba(255,255,255,.14)">✕</button>
+    </div>
+    <video ref="{{ videoRef }}" src="./Desafiate.mp4?v=20261122" controls="{{ true }}" playsInline="{{ true }}" preload="none" style="display:block;width:100%;max-height:52vh;border-radius:14px;background:#000"></video>
+    <p style="margin:0;padding:0 4px;color:#D6C8F2;font-size:15px;line-height:1.55;text-wrap:pretty">Plataforma gratuita para convertir cualquier clase en un desafío: quizzes con nota, encuestas, talleres evaluativos y presentaciones sin celular. Los estudiantes entran con un código, sin crear cuenta ni instalar nada.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;padding:0 4px">
+      <a href="desafiate.html" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,#8A3FFC,#D94BE3);color:#FFFFFF;font-weight:600;font-size:15px;text-decoration:none" style-hover="filter:brightness(1.1)">Conocer todas las funciones <span aria-hidden="true">→</span></a>
+      <a href="https://anderssonrc.github.io/quizspark/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;border:1px solid rgba(245,247,250,.25);color:#F5F7FA;font-weight:500;font-size:15px;text-decoration:none" style-hover="background:rgba(255,255,255,.08)">Abrir la plataforma <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{}">
@@ -139,10 +163,47 @@ class Component extends DCLogic {
   rootRef = React.createRef();
   brandRef = React.createRef();
   marvelRef = React.createRef();
+  videoRef = React.createRef();
+  closeRef = React.createRef();
+  state = { desafiateOpen: false };
+
+  // Ventana flotante de Desafíate: se abre encima de la página y reproduce el video.
+  openDesafiate = (e) => {
+    this._opener = e && e.currentTarget;
+    document.body.style.overflow = 'hidden';
+    this.setState({ desafiateOpen: true }, () => {
+      if (this.closeRef.current) this.closeRef.current.focus({ preventScroll: true });
+      const v = this.videoRef.current;
+      if (v) {
+        const r = v.play();
+        if (r && r.catch) r.catch(() => { v.muted = true; v.play().catch(() => {}); });
+      }
+    });
+  };
+  closeDesafiate = () => {
+    if (!this.state.desafiateOpen) return;
+    const v = this.videoRef.current; if (v) v.pause();
+    document.body.style.overflow = '';
+    this.setState({ desafiateOpen: false }, () => { if (this._opener) this._opener.focus({ preventScroll: true }); });
+  };
+  onBackdrop = (e) => { if (e.target === e.currentTarget) this.closeDesafiate(); };
+  onKey = (e) => { if (e.key === 'Escape') this.closeDesafiate(); };
+
+  // Cuando los fuegos ya cayeron, la página baja sola para mostrarlos completos,
+  // salvo que el visitante ya se haya desplazado por su cuenta.
+  scrollToFires() {
+    if (window.scrollY > 40) return;
+    const main = this.rootRef.current && this.rootRef.current.querySelector('main');
+    if (!main) return;
+    const r = main.getBoundingClientRect();
+    const target = Math.max(0, window.scrollY + r.top + r.height / 2 - window.innerHeight / 2);
+    window.scrollTo({ top: target, behavior: this._reduced ? 'auto' : 'smooth' });
+  }
 
   componentDidMount() {
     const root = this.rootRef.current;
     document.body.style.background = '#060B14';
+    window.addEventListener('keydown', this.onKey);
     this._timers = [];
     const later = (fn, ms) => this._timers.push(setTimeout(fn, ms));
     let reduced = false;
@@ -169,7 +230,7 @@ class Component extends DCLogic {
     });
   }
 
-  componentWillUnmount() { (this._timers || []).forEach(clearTimeout); this._rc && this._rc.destroy(); }
+  componentWillUnmount() { (this._timers || []).forEach(clearTimeout); this._rc && this._rc.destroy(); window.removeEventListener('keydown', this.onKey); document.body.style.overflow = ''; }
 
   // Escribe solo el logotipo (sin frase, sin crédito) y avisa cuando termina.
   startBrand() {
@@ -245,10 +306,17 @@ class Component extends DCLogic {
       text.style.opacity = 1; text.style.transform = 'none';
       this._timers.push(setTimeout(() => img.classList.add('lit'), delay + 850));
     });
+    // La página baja mientras los fuegos caen, no después.
+    this._timers.push(setTimeout(() => this.scrollToFires(), this._reduced ? 0 : 150));
   }
 
   renderVals() {
-    return { rootRef: this.rootRef, brandRef: this.brandRef, marvelRef: this.marvelRef };
+    return {
+      rootRef: this.rootRef, brandRef: this.brandRef, marvelRef: this.marvelRef,
+      videoRef: this.videoRef, closeRef: this.closeRef,
+      modalDisplay: this.state.desafiateOpen ? 'flex' : 'none',
+      openDesafiate: this.openDesafiate, closeDesafiate: this.closeDesafiate, onBackdrop: this.onBackdrop
+    };
   }
 }
 </script>
