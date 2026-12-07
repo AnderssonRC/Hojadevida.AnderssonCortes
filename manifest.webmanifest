@@ -1,0 +1,16 @@
+{
+  "name": "Andersson Albarracin Cortes · Hoja de vida",
+  "short_name": "Albarracin",
+  "description": "Hoja de vida de Andersson Albarracin Cortes, docente de Ciencias Sociales y Filosofía.",
+  "lang": "es-CO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#060B14",
+  "theme_color": "#060B14",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
