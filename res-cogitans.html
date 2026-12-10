@@ -134,6 +134,9 @@ body{margin:0;background:#060B14;-webkit-font-smoothing:antialiased;overflow-x:h
     <div data-text="" style="display:flex;flex-direction:column;gap:8px">
       <h2 style="margin:0;font-family:'Cabinet Grotesk', system-ui, sans-serif;font-weight:800;font-size:clamp(26px,2.6vw,34px);line-height:1.05;letter-spacing:-0.02em">Agenda Docente</h2>
       <p style="margin:0;color:#9FB0C8;max-width:300px;text-wrap:pretty">Planeador de clases para organizar el día a día del docente.</p>
+      <div style="padding-top:8px">
+        <button type="button" onClick="{{ openAgenda }}" aria-haspopup="dialog" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;border:1px solid rgba(226,160,98,.55);background:rgba(226,160,98,.12);color:#F5F7FA;font:600 14px 'General Sans', system-ui, sans-serif;cursor:pointer;transition:background .3s, border-color .3s" style-hover="background:rgba(226,160,98,.28);border-color:rgba(226,160,98,.9)">Más información</button>
+      </div>
     </div>
   </article>
 
@@ -156,6 +159,24 @@ body{margin:0;background:#060B14;-webkit-font-smoothing:antialiased;overflow-x:h
     </div>
   </div>
 </div>
+
+<div onClick="{{ onBackdropAgenda }}" style="position:fixed;inset:0;z-index:60;display:{{ agendaDisplay }};align-items:center;justify-content:center;padding:16px;background:rgba(14,7,2,.76);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)">
+  <div class="dz-card" role="dialog" aria-modal="true" aria-labelledby="ad-title" style="position:relative;width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:16px;padding:16px 16px 22px;border-radius:24px;background:linear-gradient(160deg,#3A2212 0%,#1A100A 70%);border:1px solid rgba(240,162,58,.35);box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 60px rgba(240,162,58,.16)">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 0">
+      <div style="display:flex;align-items:center;gap:10px">
+        <img src="./logo-1.png?v=20261209" alt="" width="32" height="32" style="border-radius:8px">
+        <h2 id="ad-title" style="margin:0;font-family:'Cabinet Grotesk', system-ui, sans-serif;font-weight:800;font-size:22px;letter-spacing:-0.01em">Agenda Docente</h2>
+      </div>
+      <button type="button" ref="{{ closeAgendaRef }}" onClick="{{ closeAgenda }}" aria-label="Cerrar" style="width:36px;height:36px;border-radius:999px;border:1px solid rgba(245,247,250,.18);background:rgba(255,255,255,.06);color:#F5F7FA;font-size:18px;line-height:1;cursor:pointer" style-hover="background:rgba(255,255,255,.14)">✕</button>
+    </div>
+    <video ref="{{ agendaVideoRef }}" src="./AgendaDocente.mp4?v=20261210" controls="{{ true }}" playsInline="{{ true }}" preload="none" style="display:block;width:100%;max-height:52vh;border-radius:14px;background:#000"></video>
+    <p style="margin:0;padding:0 4px;color:#EAD8C4;font-size:15px;line-height:1.55;text-wrap:pretty">Tu clase, tus notas y tus estudiantes en un solo lugar: planea con IA, registra la participación, haz seguimiento, califica y toma asistencia con QR. Cuatro módulos conectados que funcionan en el computador y el celular, sin instalar nada.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;padding:0 4px">
+      <a href="agenda-docente.html" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,#FFCB5C,#D9722E);color:#2A1608;font-weight:700;font-size:15px;text-decoration:none" style-hover="filter:brightness(1.08)">Conocer todas las funciones <span aria-hidden="true">→</span></a>
+      <a href="https://anderssonrc.github.io/Agenda-Docente/#/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;border:1px solid rgba(245,247,250,.25);color:#F5F7FA;font-weight:500;font-size:15px;text-decoration:none" style-hover="background:rgba(255,255,255,.08)">Abrir la plataforma <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{}">
@@ -165,7 +186,9 @@ class Component extends DCLogic {
   marvelRef = React.createRef();
   videoRef = React.createRef();
   closeRef = React.createRef();
-  state = { desafiateOpen: false };
+  agendaVideoRef = React.createRef();
+  closeAgendaRef = React.createRef();
+  state = { desafiateOpen: false, agendaOpen: false };
 
   // Ventana flotante de Desafíate: se abre encima de la página y reproduce el video.
   openDesafiate = (e) => {
@@ -187,7 +210,28 @@ class Component extends DCLogic {
     this.setState({ desafiateOpen: false }, () => { if (this._opener) this._opener.focus({ preventScroll: true }); });
   };
   onBackdrop = (e) => { if (e.target === e.currentTarget) this.closeDesafiate(); };
-  onKey = (e) => { if (e.key === 'Escape') this.closeDesafiate(); };
+  onKey = (e) => { if (e.key === 'Escape') { this.closeDesafiate(); this.closeAgenda(); } };
+
+  // Ventana flotante de Agenda Docente: igual que la de Desafíate, con su propio video.
+  openAgenda = (e) => {
+    this._opener = e && e.currentTarget;
+    document.body.style.overflow = 'hidden';
+    this.setState({ agendaOpen: true }, () => {
+      if (this.closeAgendaRef.current) this.closeAgendaRef.current.focus({ preventScroll: true });
+      const v = this.agendaVideoRef.current;
+      if (v) {
+        const r = v.play();
+        if (r && r.catch) r.catch(() => { v.muted = true; v.play().catch(() => {}); });
+      }
+    });
+  };
+  closeAgenda = () => {
+    if (!this.state.agendaOpen) return;
+    const v = this.agendaVideoRef.current; if (v) v.pause();
+    document.body.style.overflow = '';
+    this.setState({ agendaOpen: false }, () => { if (this._opener) this._opener.focus({ preventScroll: true }); });
+  };
+  onBackdropAgenda = (e) => { if (e.target === e.currentTarget) this.closeAgenda(); };
 
   // Cuando los fuegos ya cayeron, la página baja sola para mostrarlos completos,
   // salvo que el visitante ya se haya desplazado por su cuenta.
@@ -315,7 +359,10 @@ class Component extends DCLogic {
       rootRef: this.rootRef, brandRef: this.brandRef, marvelRef: this.marvelRef,
       videoRef: this.videoRef, closeRef: this.closeRef,
       modalDisplay: this.state.desafiateOpen ? 'flex' : 'none',
-      openDesafiate: this.openDesafiate, closeDesafiate: this.closeDesafiate, onBackdrop: this.onBackdrop
+      openDesafiate: this.openDesafiate, closeDesafiate: this.closeDesafiate, onBackdrop: this.onBackdrop,
+      agendaVideoRef: this.agendaVideoRef, closeAgendaRef: this.closeAgendaRef,
+      agendaDisplay: this.state.agendaOpen ? 'flex' : 'none',
+      openAgenda: this.openAgenda, closeAgenda: this.closeAgenda, onBackdropAgenda: this.onBackdropAgenda
     };
   }
 }

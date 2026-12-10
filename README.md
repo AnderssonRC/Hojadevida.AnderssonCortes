@@ -6,8 +6,9 @@ Sitio estático listo para GitHub Pages.
 - `index.html`: página principal
 - `hoja-de-vida.html`: hoja de vida
 - `aula-como-taller.html`: El aula como taller
-- `res-cogitans.html`: Res Cogitans (el botón «Más información» de Desafíate abre una ventana flotante con `Desafiate.mp4`)
+- `res-cogitans.html`: Res Cogitans (los botones «Más información» de Desafíate y de Agenda Docente abren una ventana flotante con `Desafiate.mp4` y `AgendaDocente.mp4`)
 - `desafiate.html`: página de funciones de Desafíate (HTML simple, sin React). Sus fotos están en `desafiate/`, reducidas desde los originales
+- `agenda-docente.html`: página de funciones de Agenda Docente (HTML simple, sin React). Sus fotos están en `agenda-docente/`, reducidas desde los originales y con los nombres de estudiantes difuminados. Los botones «Entrar» abren la app en https://anderssonrc.github.io/Agenda-Docente/#/ (si cambia, actualiza los enlaces `data-app` y la variable `APP_URL` del script)
 
 ## Publicar en GitHub Pages
 1. Sube **todos los archivos de esta carpeta** a la raíz del repositorio (Add file → Upload files).
